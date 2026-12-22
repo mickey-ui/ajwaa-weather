@@ -1,0 +1,2339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="day-clear">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="تطبيق ويب تقدمي للطقس باللغة العربية يعتمد على بيانات Open-Meteo.">
+  <meta name="theme-color" id="meta-theme-color" content="#F4EFE4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="أجواء">
+  <title>أجواء — الطقس الآن</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    :root {
+      --bg-top: #F6F1E7;
+      --bg-bottom: #E7DEC9;
+      --surface: #FDFBF6;
+      --surface-alt: #F3ECDD;
+      --ink: #16212B;
+      --ink-muted: #4C5B69;
+      --border: rgba(22, 33, 43, 0.13);
+      --border-strong: rgba(22, 33, 43, 0.24);
+      --accent: #B85116;
+      --accent-soft: rgba(184, 81, 22, 0.11);
+      --accent-ink: #FFFFFF;
+      --focus: #0B5D84;
+      --bar-track: rgba(22, 33, 43, 0.10);
+      --bar-cool: #2A7499;
+      --bar-warm: #C96A1E;
+      --banner-bg: #352817;
+      --banner-ink: #FAF3E3;
+      --alert-heat-bg: #FBE9E1;
+      --alert-heat-border: #C44E20;
+      --alert-heat-ink: #5A1E08;
+      --alert-cold-bg: #E3EEF5;
+      --alert-cold-border: #20638A;
+      --alert-cold-ink: #0E3147;
+      --alert-wind-bg: #EEF1F3;
+      --alert-wind-border: #4A5F70;
+      --alert-wind-ink: #1E2C36;
+      --alert-storm-bg: #F5E6E4;
+      --alert-storm-border: #9E2A2B;
+      --alert-storm-ink: #4A1112;
+      --alert-uv-bg: #FBF1DC;
+      --alert-uv-border: #B36F08;
+      --alert-uv-ink: #4E3000;
+      --error-bg: #FBE9E7;
+      --error-border: #B23426;
+      --error-ink: #57150E;
+      --rain-line: rgba(28, 72, 99, 0.16);
+      --sun-glow: rgba(232, 152, 58, 0.18);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font: system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", "Geeza Pro", "Tahoma", "Arial", sans-serif;
+    }
+
+    html[data-theme="day-rain"] {
+      --bg-top: #DCE5EB;
+      --bg-bottom: #C2D0DA;
+      --surface: #EFF4F7;
+      --surface-alt: #E2EAF0;
+      --ink: #13202B;
+      --ink-muted: #405261;
+      --border: rgba(19, 32, 43, 0.14);
+      --border-strong: rgba(19, 32, 43, 0.28);
+      --accent: #185773;
+      --accent-soft: rgba(24, 87, 115, 0.12);
+      --accent-ink: #FFFFFF;
+      --focus: #0F4B66;
+      --bar-track: rgba(19, 32, 43, 0.12);
+      --bar-cool: #185773;
+      --bar-warm: #538096;
+      --banner-bg: #172E3D;
+      --banner-ink: #EEF5F9;
+      --rain-line: rgba(24, 71, 96, 0.22);
+      --sun-glow: rgba(255, 255, 255, 0);
+    }
+
+    html[data-theme="night-clear"] {
+      --bg-top: #0C1824;
+      --bg-bottom: #162B3E;
+      --surface: #142535;
+      --surface-alt: #1A3044;
+      --ink: #F2ECE0;
+      --ink-muted: #A4B5C4;
+      --border: rgba(242, 236, 224, 0.13);
+      --border-strong: rgba(242, 236, 224, 0.28);
+      --accent: #E8A646;
+      --accent-soft: rgba(232, 166, 70, 0.15);
+      --accent-ink: #13202B;
+      --focus: #F2BA66;
+      --bar-track: rgba(242, 236, 224, 0.14);
+      --bar-cool: #5193B8;
+      --bar-warm: #E8A646;
+      --banner-bg: #3D2B10;
+      --banner-ink: #FFF3DA;
+      --alert-heat-bg: #3B1E14;
+      --alert-heat-border: #E57A4B;
+      --alert-heat-ink: #FFD9C7;
+      --alert-cold-bg: #142A3A;
+      --alert-cold-border: #5EB0DE;
+      --alert-cold-ink: #D2ECFA;
+      --alert-wind-bg: #1E2C38;
+      --alert-wind-border: #8AA2B5;
+      --alert-wind-ink: #E1EAF0;
+      --alert-storm-bg: #38191C;
+      --alert-storm-border: #DF6668;
+      --alert-storm-ink: #FFD6D7;
+      --alert-uv-bg: #382A0E;
+      --alert-uv-border: #E6AC43;
+      --alert-uv-ink: #FFE8BA;
+      --error-bg: #3B1918;
+      --error-border: #DF6A5E;
+      --error-ink: #FFDAD6;
+      --rain-line: rgba(155, 200, 225, 0);
+      --sun-glow: rgba(232, 166, 70, 0.12);
+    }
+
+    html[data-theme="night-rain"] {
+      --bg-top: #10171E;
+      --bg-bottom: #1D2832;
+      --surface: #18222B;
+      --surface-alt: #1F2D38;
+      --ink: #EDF2F6;
+      --ink-muted: #98A7B5;
+      --border: rgba(237, 242, 246, 0.13);
+      --border-strong: rgba(237, 242, 246, 0.28);
+      --accent: #6EB4D6;
+      --accent-soft: rgba(110, 180, 214, 0.15);
+      --accent-ink: #0F1A22;
+      --focus: #8EC9E5;
+      --bar-track: rgba(237, 242, 246, 0.14);
+      --bar-cool: #3C6E8A;
+      --bar-warm: #7BBCE0;
+      --banner-bg: #1F2E3B;
+      --banner-ink: #E8F2F8;
+      --alert-heat-bg: #3B1E14;
+      --alert-heat-border: #E57A4B;
+      --alert-heat-ink: #FFD9C7;
+      --alert-cold-bg: #142A3A;
+      --alert-cold-border: #5EB0DE;
+      --alert-cold-ink: #D2ECFA;
+      --alert-wind-bg: #202C36;
+      --alert-wind-border: #8BA3B5;
+      --alert-wind-ink: #E1EAF0;
+      --alert-storm-bg: #38191C;
+      --alert-storm-border: #DF6668;
+      --alert-storm-ink: #FFD6D7;
+      --alert-uv-bg: #382A0E;
+      --alert-uv-border: #E6AC43;
+      --alert-uv-ink: #FFE8BA;
+      --error-bg: #3B1918;
+      --error-border: #DF6A5E;
+      --error-ink: #FFDAD6;
+      --rain-line: rgba(145, 198, 224, 0.20);
+      --sun-glow: rgba(0, 0, 0, 0);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      background-color: var(--bg-top);
+      color: var(--ink);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: var(--font);
+      color: var(--ink);
+      background: linear-gradient(175deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Subtle atmospheric layer without glassmorphism or neon/purple */
+    .atmosphere {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .atmosphere::before {
+      content: "";
+      position: absolute;
+      inset-block-start: -140px;
+      inset-inline-start: -100px;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--sun-glow) 0%, transparent 70%);
+    }
+
+    .atmosphere::after {
+      content: "";
+      position: absolute;
+      inset: -120px 0 0 0;
+      opacity: 0;
+      background-image:
+        repeating-linear-gradient(
+          112deg,
+          transparent 0px,
+          transparent 34px,
+          var(--rain-line) 34px,
+          var(--rain-line) 35.5px
+        );
+      background-size: 180px 180px;
+      transition: opacity 400ms ease;
+    }
+
+    html[data-theme="day-rain"] .atmosphere::after,
+    html[data-theme="night-rain"] .atmosphere::after {
+      opacity: 0.75;
+      animation: rain-drift 2.8s linear infinite;
+    }
+
+    @keyframes rain-drift {
+      from { transform: translateY(0); }
+      to { transform: translateY(120px); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html[data-theme="day-rain"] .atmosphere::after,
+      html[data-theme="night-rain"] .atmosphere::after {
+        animation: none;
+      }
+      .spinner {
+        animation: none !important;
+      }
+      * {
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 auto;
+      padding-top: calc(14px + env(safe-area-inset-top));
+      padding-right: calc(16px + env(safe-area-inset-right));
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+      padding-left: calc(16px + env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Accessible focus outlines */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Header & Search */
+    .topbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-alt);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .search-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 44px 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 1rem;
+      line-height: 1.4;
+      appearance: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+      opacity: 0.9;
+    }
+
+    .search-icon {
+      position: absolute;
+      inset-inline-start: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.05rem;
+      color: var(--ink-muted);
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    .suggestions {
+      position: absolute;
+      top: calc(100% + 6px);
+      inset-inline-start: 0;
+      inset-inline-end: 0;
+      z-index: 30;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      list-style: none;
+      margin: 0;
+      padding: 4px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .suggestions[hidden] {
+      display: none;
+    }
+
+    .suggestion-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      text-align: start;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .suggestion-btn:hover,
+    .suggestion-btn[aria-selected="true"] {
+      background: var(--accent-soft);
+    }
+
+    .suggestion-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .suggestion-meta {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .suggestion-status {
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      text-align: start;
+    }
+
+    /* Status / Offline / Error banners */
+    .banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .banner[hidden] {
+      display: none;
+    }
+
+    .banner-offline {
+      background: var(--banner-bg);
+      color: var(--banner-ink);
+    }
+
+    .banner-notice {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-inline-start: 4px solid var(--accent);
+    }
+
+    .banner-error {
+      background: var(--error-bg);
+      color: var(--error-ink);
+      border: 1px solid var(--error-border);
+    }
+
+    .banner-action {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Loading & empty error state */
+    .state-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 40px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .state-panel[hidden] {
+      display: none;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid var(--border-strong);
+      border-top-color: var(--accent);
+      animation: spin 0.9s linear infinite;
+    }
+
+    .state-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .state-text {
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+      margin: 0;
+      max-width: 38ch;
+    }
+
+    .primary-btn {
+      min-height: 48px;
+      padding: 0 22px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(0.95);
+    }
+
+    /* Main content sections */
+    .weather-content {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .weather-content[hidden] {
+      display: none;
+    }
+
+    /* Hero section — bold typographic centerpiece */
+    .hero {
+      padding: 18px 6px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-place {
+      min-width: 0;
+    }
+
+    .city-name {
+      margin: 0;
+      font-size: clamp(1.55rem, 6vw, 2.2rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+
+    .city-region {
+      margin: 4px 0 0;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
+
+    .hero-emoji {
+      font-size: clamp(2.8rem, 11vw, 3.8rem);
+      line-height: 1;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .hero-temp-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-top: 2px;
+    }
+
+    .current-temp {
+      font-size: clamp(4.6rem, 22vw, 6.8rem);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-condition-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-bottom: 6px;
+    }
+
+    .condition-label {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .hi-lo {
+      font-size: 0.98rem;
+      color: var(--ink-muted);
+      margin: 0;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-meta {
+      margin: 6px 0 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+    }
+
+    /* Section cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .section-note {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    /* Alerts */
+    .alerts-card[hidden] {
+      display: none;
+    }
+
+    .alerts-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .alert-item {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border-inline-start: 4px solid var(--border-strong);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .alert-item[data-kind="heat"] {
+      background: var(--alert-heat-bg);
+      border-inline-start-color: var(--alert-heat-border);
+      color: var(--alert-heat-ink);
+    }
+
+    .alert-item[data-kind="cold"] {
+      background: var(--alert-cold-bg);
+      border-inline-start-color: var(--alert-cold-border);
+      color: var(--alert-cold-ink);
+    }
+
+    .alert-item[data-kind="wind"] {
+      background: var(--alert-wind-bg);
+      border-inline-start-color: var(--alert-wind-border);
+      color: var(--alert-wind-ink);
+    }
+
+    .alert-item[data-kind="storm"] {
+      background: var(--alert-storm-bg);
+      border-inline-start-color: var(--alert-storm-border);
+      color: var(--alert-storm-ink);
+    }
+
+    .alert-item[data-kind="uv"] {
+      background: var(--alert-uv-bg);
+      border-inline-start-color: var(--alert-uv-border);
+      color: var(--alert-uv-ink);
+    }
+
+    .alert-emoji {
+      font-size: 1.25rem;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+
+    .alert-body {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .alert-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .alert-desc {
+      font-size: 0.86rem;
+      opacity: 0.92;
+    }
+
+    .alerts-disclaimer {
+      margin: 10px 0 0;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    /* Hourly strip */
+    .hourly-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .hour-item {
+      flex: 0 0 74px;
+      scroll-snap-align: start;
+      padding: 12px 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .hour-item.is-now {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .hour-time {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .hour-item.is-now .hour-time {
+      color: var(--accent);
+    }
+
+    .hour-emoji {
+      font-size: 1.45rem;
+      line-height: 1.1;
+    }
+
+    .hour-temp {
+      font-size: 1rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hour-rain {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      min-height: 1.1em;
+    }
+
+    .hour-rain.has-rain {
+      color: var(--bar-cool);
+      font-weight: 700;
+    }
+
+    /* Details Grid */
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 540px) {
+      .details-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .detail-cell {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .detail-label {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .detail-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+
+    .detail-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    /* 7-Day Forecast */
+    .daily-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .daily-row {
+      display: grid;
+      grid-template-columns: minmax(76px, 1.05fr) 52px minmax(140px, 1.9fr);
+      align-items: center;
+      gap: 8px;
+      padding: 11px 2px;
+      border-top: 1px solid var(--border);
+    }
+
+    .daily-row:first-child {
+      border-top: 0;
+      padding-top: 4px;
+    }
+
+    .daily-row:last-child {
+      padding-bottom: 4px;
+    }
+
+    .day-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .day-icon-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      line-height: 1.1;
+    }
+
+    .day-emoji {
+      font-size: 1.3rem;
+    }
+
+    .day-rain {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--bar-cool);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .range-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      direction: ltr;
+    }
+
+    .range-min,
+    .range-max {
+      width: 34px;
+      font-size: 0.92rem;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .range-min {
+      color: var(--ink-muted);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .range-max {
+      color: var(--ink);
+      font-weight: 800;
+      text-align: left;
+    }
+
+    .range-track {
+      position: relative;
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bar-track);
+      overflow: hidden;
+    }
+
+    .range-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--bar-cool) 0%, var(--bar-warm) 100%);
+    }
+
+    /* Daily tips */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 540px) {
+      .tips-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .tip-item {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .tip-emoji {
+      font-size: 1.35rem;
+      line-height: 1.25;
+      flex-shrink: 0;
+    }
+
+    .tip-body {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tip-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .tip-text {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    /* Footer */
+    .footer {
+      padding: 14px 4px 6px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .footer a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 4px;
+    }
+
+    .footer-line {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand">
+          <img class="brand-mark" src="./icon.svg" alt="شعار أجواء" width="34" height="34">
+          <div>
+            <h1 class="brand-title">أجواء</h1>
+            <p class="brand-sub">حالة الطقس والتوقعات المحلية</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="refresh-btn" aria-label="تحديث بيانات الطقس">
+          <span aria-hidden="true">↻</span>
+          <span>تحديث</span>
+        </button>
+      </div>
+
+      <div class="search-row">
+        <div class="search-wrap">
+          <label for="city-search" class="sr-only">ابحث عن مدينة</label>
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            id="city-search"
+            class="search-input"
+            type="search"
+            placeholder="ابحث عن مدينة (مثل: الإسكندرية، الرياض)..."
+            autocomplete="off"
+            enterkeyhint="search"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="search-suggestions"
+          >
+          <ul id="search-suggestions" class="suggestions" role="listbox" aria-label="نتائج البحث عن المدن" hidden></ul>
+        </div>
+        <button type="button" class="icon-btn" id="locate-btn" aria-label="استخدام موقعي الحالي">
+          <span aria-hidden="true">📍</span>
+          <span>موقعي</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="live-status" class="sr-only" aria-live="polite"></div>
+
+    <div id="offline-banner" class="banner banner-offline" role="status" hidden>
+      <span id="offline-text">أنت غير متصل بالإنترنت — يتم عرض آخر بيانات محفوظة.</span>
+    </div>
+
+    <div id="notice-banner" class="banner banner-notice" role="status" aria-live="polite" hidden>
+      <span id="notice-text"></span>
+    </div>
+
+    <div id="loading-panel" class="state-panel" role="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="state-title">جارٍ تحميل حالة الطقس...</p>
+      <p class="state-text">يتم جلب أحدث التوقعات من Open-Meteo.</p>
+    </div>
+
+    <div id="error-panel" class="state-panel" role="alert" hidden>
+      <div style="font-size:2.4rem;line-height:1" aria-hidden="true">⚠️</div>
+      <p class="state-title" id="error-title">تعذّر تحميل بيانات الطقس</p>
+      <p class="state-text" id="error-text">تحقق من الاتصال بالإنترنت وحاول مرة أخرى.</p>
+      <button type="button" class="primary-btn" id="retry-btn">إعادة المحاولة</button>
+    </div>
+
+    <main id="weather-main" class="weather-content" hidden>
+      <section class="hero" aria-label="الطقس الحالي">
+        <div class="hero-top">
+          <div class="hero-place">
+            <h2 class="city-name" id="city-name">—</h2>
+            <p class="city-region" id="city-region"></p>
+          </div>
+          <span class="hero-emoji" id="hero-emoji" aria-hidden="true">☀️</span>
+        </div>
+
+        <div class="hero-temp-row">
+          <div class="current-temp" id="current-temp">—°</div>
+          <div class="hero-condition-block">
+            <p class="condition-label" id="condition-label">—</p>
+            <p class="hi-lo" id="hi-lo">العظمى —° · الصغرى —°</p>
+          </div>
+        </div>
+
+        <p class="hero-meta" id="hero-meta"></p>
+      </section>
+
+      <section class="card alerts-card" id="alerts-section" aria-labelledby="alerts-heading" hidden>
+        <div class="section-head">
+          <h2 class="section-title" id="alerts-heading">تنبيهات تقديرية</h2>
+          <span class="section-note">تقدير محلي</span>
+        </div>
+        <ul class="alerts-list" id="alerts-list"></ul>
+        <p class="alerts-disclaimer">هذه تنبيهات تقديرية محسوبة محليًا من بيانات التوقعات، وليست تحذيرات رسمية.</p>
+      </section>
+
+      <section class="card" aria-labelledby="hourly-heading">
+        <div class="section-head">
+          <h2 class="section-title" id="hourly-heading">توقعات الـ ٢٤ ساعة القادمة</h2>
+          <span class="section-note" id="hourly-tz-note"></span>
+        </div>
+        <div class="hourly-strip" id="hourly-strip" role="list" aria-label="التوقعات الساعية"></div>
+      </section>
+
+      <section class="card" aria-labelledby="details-heading">
+        <div class="section-head">
+          <h2 class="section-title" id="details-heading">تفاصيل الطقس</h2>
+        </div>
+        <div class="details-grid" id="details-grid"></div>
+      </section>
+
+      <section class="card" aria-labelledby="daily-heading">
+        <div class="section-head">
+          <h2 class="section-title" id="daily-heading">توقعات ٧ أيام</h2>
+          <span class="section-note">الصغرى / العظمى</span>
+        </div>
+        <ul class="daily-list" id="daily-list"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="tips-heading">
+        <div class="section-head">
+          <h2 class="section-title" id="tips-heading">نصائح اليوم</h2>
+          <span class="section-note">مبنية على حالة اليوم</span>
+        </div>
+        <div class="tips-grid" id="tips-grid"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p class="footer-line">
+        <span>بيانات الطقس والبحث عن المدن مقدمة من</span>
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+      </p>
+      <p class="footer-line" id="footer-updated"></p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ---------------------------------------------------------------
+         Constants & Formatters
+         --------------------------------------------------------------- */
+      const STORAGE_KEY = "ajwaa_last_weather_v1";
+      const DEFAULT_CITY = {
+        name: "القاهرة",
+        region: "مصر",
+        latitude: 30.0444,
+        longitude: 31.2357,
+        isCurrentLocation: false
+      };
+
+      const SEARCH_DEBOUNCE_MS = 350;
+      const FORECAST_BASE = "https://api.open-meteo.com/v1/forecast";
+      const GEOCODING_BASE = "https://geocoding-api.open-meteo.com/v1/search";
+
+      const nfInt = new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 0 });
+      const nfDec = new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 1 });
+
+      const RAIN_CODES = new Set([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99]);
+      const THUNDER_CODES = new Set([95, 96, 99]);
+
+      const WMO_MAP = {
+        0: { label: "سماء صافية", day: "☀️", night: "🌙" },
+        1: { label: "صافٍ غالبًا", day: "🌤️", night: "🌙" },
+        2: { label: "غائم جزئيًا", day: "⛅", night: "☁️" },
+        3: { label: "غائم كليًا", day: "☁️", night: "☁️" },
+        45: { label: "ضباب", day: "🌫️", night: "🌫️" },
+        48: { label: "ضباب متجمّد", day: "🌫️", night: "🌫️" },
+        51: { label: "رذاذ خفيف", day: "🌦️", night: "🌧️" },
+        53: { label: "رذاذ متوسط", day: "🌦️", night: "🌧️" },
+        55: { label: "رذاذ كثيف", day: "🌧️", night: "🌧️" },
+        56: { label: "رذاذ متجمّد خفيف", day: "🌧️", night: "🌧️" },
+        57: { label: "رذاذ متجمّد كثيف", day: "🌧️", night: "🌧️" },
+        61: { label: "مطر خفيف", day: "🌦️", night: "🌧️" },
+        63: { label: "مطر متوسط", day: "🌧️", night: "🌧️" },
+        65: { label: "مطر غزير", day: "🌧️", night: "🌧️" },
+        66: { label: "مطر متجمّد خفيف", day: "🌨️", night: "🌨️" },
+        67: { label: "مطر متجمّد غزير", day: "🌨️", night: "🌨️" },
+        71: { label: "ثلوج خفيفة", day: "🌨️", night: "🌨️" },
+        73: { label: "ثلوج متوسطة", day: "❄️", night: "❄️" },
+        75: { label: "ثلوج كثيفة", day: "❄️", night: "❄️" },
+        77: { label: "حبيبات ثلج", day: "🌨️", night: "🌨️" },
+        80: { label: "زخات مطر خفيفة", day: "🌦️", night: "🌧️" },
+        81: { label: "زخات مطر متوسطة", day: "🌧️", night: "🌧️" },
+        82: { label: "زخات مطر عنيفة", day: "⛈️", night: "⛈️" },
+        85: { label: "زخات ثلج خفيفة", day: "🌨️", night: "🌨️" },
+        86: { label: "زخات ثلج كثيفة", day: "❄️", night: "❄️" },
+        95: { label: "عاصفة رعدية", day: "⛈️", night: "⛈️" },
+        96: { label: "عاصفة رعدية مع بَرَد خفيف", day: "⛈️", night: "⛈️" },
+        99: { label: "عاصفة رعدية مع بَرَد شديد", day: "⛈️", night: "⛈️" }
+      };
+
+      /* ---------------------------------------------------------------
+         Pure Timezone-Safe Date/Time Helpers (never rely on device TZ)
+         --------------------------------------------------------------- */
+      function isFiniteNum(v) {
+        return typeof v === "number" && Number.isFinite(v);
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function extractHourKey(isoLocalString) {
+        if (typeof isoLocalString !== "string" || isoLocalString.length < 13) return null;
+        if (!/^\d{4}-\d{2}-\d{2}T\d{2}/.test(isoLocalString)) return null;
+        return isoLocalString.slice(0, 13);
+      }
+
+      function getNowHourKeyForApi(data, nowEpochMs) {
+        const currentKey = data && data.current ? extractHourKey(data.current.time) : null;
+        if (currentKey) return currentKey;
+
+        const nowMs = isFiniteNum(nowEpochMs) ? nowEpochMs : Date.now();
+        const tz = data && typeof data.timezone === "string" ? data.timezone : null;
+        if (tz) {
+          try {
+            const parts = new Intl.DateTimeFormat("en-CA", {
+              timeZone: tz,
+              year: "numeric",
+              month: "2-digit",
+              day: "2-digit",
+              hour: "2-digit",
+              hour12: false
+            }).formatToParts(new Date(nowMs));
+            const map = {};
+            for (const p of parts) map[p.type] = p.value;
+            const hour = map.hour === "24" ? "00" : map.hour;
+            if (map.year && map.month && map.day && hour) {
+              return map.year + "-" + map.month + "-" + map.day + "T" + hour;
+            }
+          } catch (_err) {
+            // Fall through to utc_offset_seconds fallback
+          }
+        }
+
+        if (data && isFiniteNum(data.utc_offset_seconds)) {
+          const shifted = new Date(nowMs + data.utc_offset_seconds * 1000);
+          return (
+            shifted.getUTCFullYear() +
+            "-" +
+            pad2(shifted.getUTCMonth() + 1) +
+            "-" +
+            pad2(shifted.getUTCDate()) +
+            "T" +
+            pad2(shifted.getUTCHours())
+          );
+        }
+
+        return null;
+      }
+
+      function findStartHourIndex(hourlyTimes, targetHourKey) {
+        if (!Array.isArray(hourlyTimes) || hourlyTimes.length === 0) return 0;
+        if (!targetHourKey) return 0;
+
+        const exactIdx = hourlyTimes.findIndex((t) => extractHourKey(t) === targetHourKey);
+        if (exactIdx !== -1) return exactIdx;
+
+        // If exact hour not found, pick the first hourly slot >= targetHourKey
+        let nextIdx = -1;
+        for (let i = 0; i < hourlyTimes.length; i++) {
+          const k = extractHourKey(hourlyTimes[i]);
+          if (k && k >= targetHourKey) {
+            nextIdx = i;
+            break;
+          }
+        }
+        return nextIdx !== -1 ? nextIdx : 0;
+      }
+
+      function formatLocalHourLabel(isoLocalString, isFirst) {
+        if (isFirst) return "الآن";
+        if (typeof isoLocalString !== "string" || isoLocalString.length < 13) return "—";
+        const hour = Number(isoLocalString.slice(11, 13));
+        if (!Number.isInteger(hour) || hour < 0 || hour > 23) return "—";
+        const period = hour < 12 ? "ص" : "م";
+        const h12 = hour % 12 === 0 ? 12 : hour % 12;
+        return nfInt.format(h12) + " " + period;
+      }
+
+      function formatClockHHMM(isoLocalString) {
+        if (typeof isoLocalString !== "string" || isoLocalString.length < 16) return "";
+        const h = Number(isoLocalString.slice(11, 13));
+        const m = Number(isoLocalString.slice(14, 16));
+        if (!Number.isInteger(h) || !Number.isInteger(m)) return "";
+        const period = h < 12 ? "صباحًا" : "مساءً";
+        const h12 = h % 12 === 0 ? 12 : h % 12;
+        const mStr = nfInt.format(m).padStart(2, "٠");
+        return nfInt.format(h12) + ":" + mStr + " " + period;
+      }
+
+      function formatArabicWeekday(dateStr, index) {
+        if (index === 0) return "اليوم";
+        if (index === 1) return "غدًا";
+        if (typeof dateStr !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return "—";
+        const parts = dateStr.split("-").map(Number);
+        const utcDate = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+        try {
+          return new Intl.DateTimeFormat("ar-EG", {
+            weekday: "long",
+            timeZone: "UTC"
+          }).format(utcDate);
+        } catch (_err) {
+          return dateStr;
+        }
+      }
+
+      function formatSavedTimestamp(ms, timezone) {
+        if (!isFiniteNum(ms)) return "";
+        try {
+          const opts = {
+            month: "short",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+          };
+          if (timezone) opts.timeZone = timezone;
+          return new Intl.DateTimeFormat("ar-EG", opts).format(new Date(ms));
+        } catch (_err) {
+          return new Intl.DateTimeFormat("ar-EG", {
+            month: "short",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+          }).format(new Date(ms));
+        }
+      }
+
+      function getWeatherInfo(code, isDayFlag) {
+        const entry = WMO_MAP[code] || { label: "طقس متقلب", day: "🌤️", night: "🌙" };
+        const isDay = isDayFlag !== 0;
+        return {
+          label: entry.label,
+          emoji: isDay ? entry.day : entry.night
+        };
+      }
+
+      function formatTemp(value) {
+        return isFiniteNum(value) ? nfInt.format(Math.round(value)) + "°" : "—°";
+      }
+
+      function formatPct(value) {
+        return isFiniteNum(value) ? nfInt.format(Math.round(value)) + "٪" : "—";
+      }
+
+      /* ---------------------------------------------------------------
+         DOM References
+         --------------------------------------------------------------- */
+      const el = {
+        metaThemeColor: document.getElementById("meta-theme-color"),
+        liveStatus: document.getElementById("live-status"),
+        refreshBtn: document.getElementById("refresh-btn"),
+        locateBtn: document.getElementById("locate-btn"),
+        searchInput: document.getElementById("city-search"),
+        suggestions: document.getElementById("search-suggestions"),
+        offlineBanner: document.getElementById("offline-banner"),
+        offlineText: document.getElementById("offline-text"),
+        noticeBanner: document.getElementById("notice-banner"),
+        noticeText: document.getElementById("notice-text"),
+        loadingPanel: document.getElementById("loading-panel"),
+        errorPanel: document.getElementById("error-panel"),
+        errorTitle: document.getElementById("error-title"),
+        errorText: document.getElementById("error-text"),
+        retryBtn: document.getElementById("retry-btn"),
+        weatherMain: document.getElementById("weather-main"),
+        cityName: document.getElementById("city-name"),
+        cityRegion: document.getElementById("city-region"),
+        heroEmoji: document.getElementById("hero-emoji"),
+        currentTemp: document.getElementById("current-temp"),
+        conditionLabel: document.getElementById("condition-label"),
+        hiLo: document.getElementById("hi-lo"),
+        heroMeta: document.getElementById("hero-meta"),
+        alertsSection: document.getElementById("alerts-section"),
+        alertsList: document.getElementById("alerts-list"),
+        hourlyTzNote: document.getElementById("hourly-tz-note"),
+        hourlyStrip: document.getElementById("hourly-strip"),
+        detailsGrid: document.getElementById("details-grid"),
+        dailyList: document.getElementById("daily-list"),
+        tipsGrid: document.getElementById("tips-grid"),
+        footerUpdated: document.getElementById("footer-updated")
+      };
+
+      /* ---------------------------------------------------------------
+         App State
+         --------------------------------------------------------------- */
+      let activeCity = DEFAULT_CITY;
+      let activeData = null;
+      let activeSavedAt = null;
+      let isShowingCachedOffline = false;
+
+      let searchTimer = null;
+      let searchAbort = null;
+      let forecastAbort = null;
+      let searchResults = [];
+      let highlightedIndex = -1;
+      let noticeTimer = null;
+
+      /* ---------------------------------------------------------------
+         Safe DOM Helper
+         --------------------------------------------------------------- */
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function makeEl(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = text;
+        return node;
+      }
+
+      function showNotice(message, timeoutMs) {
+        if (noticeTimer) {
+          clearTimeout(noticeTimer);
+          noticeTimer = null;
+        }
+        if (!message) {
+          el.noticeBanner.hidden = true;
+          el.noticeText.textContent = "";
+          return;
+        }
+        el.noticeText.textContent = message;
+        el.noticeBanner.hidden = false;
+        el.liveStatus.textContent = message;
+        if (timeoutMs) {
+          noticeTimer = setTimeout(() => {
+            el.noticeBanner.hidden = true;
+            el.noticeText.textContent = "";
+          }, timeoutMs);
+        }
+      }
+
+      function setOfflineBanner(show, savedAtMs, timezone, reasonText) {
+        if (!show) {
+          el.offlineBanner.hidden = true;
+          return;
+        }
+        const stamp = formatSavedTimestamp(savedAtMs, timezone);
+        const prefix = reasonText || "أنت غير متصل بالإنترنت — يتم عرض آخر بيانات محفوظة";
+        el.offlineText.textContent = stamp ? prefix + " (" + stamp + ")." : prefix + ".";
+        el.offlineBanner.hidden = false;
+      }
+
+      /* ---------------------------------------------------------------
+         localStorage Cache
+         --------------------------------------------------------------- */
+      function saveCache(city, data, savedAt) {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({ city: city, data: data, savedAt: savedAt })
+          );
+        } catch (_err) {
+          // Storage may be full or restricted; fail gracefully
+        }
+      }
+
+      function loadCache() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (
+            !parsed ||
+            !parsed.city ||
+            !isFiniteNum(parsed.city.latitude) ||
+            !isFiniteNum(parsed.city.longitude) ||
+            !parsed.data ||
+            !parsed.data.current
+          ) {
+            return null;
+          }
+          return parsed;
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         Theme Selection
+         --------------------------------------------------------------- */
+      function applyTheme(current) {
+        const isDay = !current || current.is_day !== 0;
+        const code = current && isFiniteNum(current.weather_code) ? current.weather_code : 0;
+        const precip = current && isFiniteNum(current.precipitation) ? current.precipitation : 0;
+        const isRainy = RAIN_CODES.has(code) || precip > 0.2;
+
+        let theme = "day-clear";
+        let metaColor = "#F6F1E7";
+        if (isDay && isRainy) {
+          theme = "day-rain";
+          metaColor = "#DCE5EB";
+        } else if (!isDay && !isRainy) {
+          theme = "night-clear";
+          metaColor = "#0C1824";
+        } else if (!isDay && isRainy) {
+          theme = "night-rain";
+          metaColor = "#10171E";
+        }
+
+        document.documentElement.setAttribute("data-theme", theme);
+        if (el.metaThemeColor) {
+          el.metaThemeColor.setAttribute("content", metaColor);
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         Alerts & Daily Tips Computation
+         --------------------------------------------------------------- */
+      function computeAlerts(data) {
+        const alerts = [];
+        const current = data.current || {};
+        const daily = data.daily || {};
+
+        const currentTemp = isFiniteNum(current.temperature_2m) ? current.temperature_2m : null;
+        const currentWind = isFiniteNum(current.wind_speed_10m) ? current.wind_speed_10m : null;
+        const currentCode = isFiniteNum(current.weather_code) ? current.weather_code : null;
+
+        const todayMax = Array.isArray(daily.temperature_2m_max) && isFiniteNum(daily.temperature_2m_max[0])
+          ? daily.temperature_2m_max[0] : null;
+        const todayMin = Array.isArray(daily.temperature_2m_min) && isFiniteNum(daily.temperature_2m_min[0])
+          ? daily.temperature_2m_min[0] : null;
+        const todayCode = Array.isArray(daily.weather_code) && isFiniteNum(daily.weather_code[0])
+          ? daily.weather_code[0] : null;
+        const todayUv = Array.isArray(daily.uv_index_max) && isFiniteNum(daily.uv_index_max[0])
+          ? daily.uv_index_max[0] : null;
+
+        const peakHeat = Math.max(
+          currentTemp !== null ? currentTemp : -999,
+          todayMax !== null ? todayMax : -999
+        );
+        if (peakHeat >= 38) {
+          alerts.push({
+            kind: "heat",
+            emoji: "🌡️",
+            title: "حرارة مرتفعة",
+            desc: "تصل درجة الحرارة إلى " + formatTemp(peakHeat) + " اليوم. يُنصح بالإكثار من الماء وتجنب الشمس المباشرة وقت الظهيرة."
+          });
+        }
+
+        const lowCold = Math.min(
+          currentTemp !== null ? currentTemp : 999,
+          todayMin !== null ? todayMin : 999
+        );
+        if (lowCold <= 5) {
+          alerts.push({
+            kind: "cold",
+            emoji: "🥶",
+            title: "برودة شديدة",
+            desc: "تنخفض الحرارة إلى " + formatTemp(lowCold) + ". احرص على ارتداء ملابس دافئة متعددة الطبقات."
+          });
+        }
+
+        if (currentWind !== null && currentWind >= 40) {
+          alerts.push({
+            kind: "wind",
+            emoji: "💨",
+            title: "رياح قوية",
+            desc: "تبلغ سرعة الرياح حاليًا " + nfInt.format(Math.round(currentWind)) + " كم/س. توخَّ الحذر في الأماكن المفتوحة وأثناء القيادة."
+          });
+        }
+
+        if (
+          (currentCode !== null && THUNDER_CODES.has(currentCode)) ||
+          (todayCode !== null && THUNDER_CODES.has(todayCode))
+        ) {
+          alerts.push({
+            kind: "storm",
+            emoji: "⛈️",
+            title: "احتمال عاصفة رعدية",
+            desc: "تشير التوقعات إلى نشاط رعدي. يُفضّل البقاء في مكان مغلق وتجنب الأماكن المكشوفة."
+          });
+        }
+
+        if (todayUv !== null && todayUv >= 8) {
+          alerts.push({
+            kind: "uv",
+            emoji: "☀️",
+            title: "أشعة فوق بنفسجية مرتفعة جدًا",
+            desc: "يصل مؤشر الأشعة اليوم إلى " + nfDec.format(todayUv) + ". يُنصح بواقي الشمس والنظارات الشمسية والقبعة."
+          });
+        }
+
+        return alerts;
+      }
+
+      function computeTips(data) {
+        const current = data.current || {};
+        const daily = data.daily || {};
+
+        const temp = isFiniteNum(current.temperature_2m) ? current.temperature_2m : null;
+        const wind = isFiniteNum(current.wind_speed_10m) ? current.wind_speed_10m : 0;
+        const code = isFiniteNum(current.weather_code) ? current.weather_code : 0;
+        const rainNow = isFiniteNum(current.precipitation) ? current.precipitation : 0;
+        const todayRainProb = Array.isArray(daily.precipitation_probability_max) && isFiniteNum(daily.precipitation_probability_max[0])
+          ? daily.precipitation_probability_max[0] : 0;
+        const todayMax = Array.isArray(daily.temperature_2m_max) && isFiniteNum(daily.temperature_2m_max[0])
+          ? daily.temperature_2m_max[0] : temp;
+        const todayMin = Array.isArray(daily.temperature_2m_min) && isFiniteNum(daily.temperature_2m_min[0])
+          ? daily.temperature_2m_min[0] : temp;
+        const todayUv = Array.isArray(daily.uv_index_max) && isFiniteNum(daily.uv_index_max[0])
+          ? daily.uv_index_max[0] : null;
+        const hasThunder = THUNDER_CODES.has(code) || (Array.isArray(daily.weather_code) && THUNDER_CODES.has(daily.weather_code[0]));
+
+        // 1. Umbrella
+        let umbrellaText = "لا تحتاج إلى مظلة اليوم، فرص المطر منخفضة.";
+        let umbrellaEmoji = "🌂";
+        if (rainNow > 0.2 || RAIN_CODES.has(code) || todayRainProb >= 50) {
+          umbrellaEmoji = "☔";
+          umbrellaText = "يُفضّل حمل المظلة معك اليوم بسبب احتمال مرتفع للمطر.";
+        } else if (todayRainProb >= 25) {
+          umbrellaEmoji = "🌦️";
+          umbrellaText = "احتمال زخات خفيفة، احتياطًا قد تفيدك مظلة صغيرة.";
+        }
+
+        // 2. Clothing
+        let clothingText = "ملابس يومية مريحة ومناسبة لطقس معتدل.";
+        let clothingEmoji = "👕";
+        if (todayMax !== null && todayMax >= 32) {
+          clothingEmoji = "🩳";
+          clothingText = "ملابس قطنية خفيفة وفاتحة اللون لتخفيف الإحساس بالحرارة.";
+        } else if (todayMin !== null && todayMin <= 10) {
+          clothingEmoji = "🧥";
+          clothingText = "ارتدِ معطفًا أو طبقات دافئة خصوصًا في الصباح الباكر والليل.";
+        } else if (temp !== null && temp <= 17) {
+          clothingEmoji = "🧶";
+          clothingText = "سترة خفيفة مناسبة للطقس المائل للبرودة.";
+        } else if (todayMax !== null && todayMin !== null && todayMax - todayMin >= 12) {
+          clothingEmoji = "🧣";
+          clothingText = "فارق ملحوظ بين النهار والليل، خذ سترة خفيفة للمساء.";
+        }
+
+        // 3. Sunscreen
+        let sunscreenText = "بيانات الأشعة غير متاحة حاليًا، استخدم الحماية عند التعرض الطويل.";
+        let sunscreenEmoji = "🧴";
+        if (todayUv !== null) {
+          if (todayUv >= 8) {
+            sunscreenText = "ضروري جدًا: استخدم واقيًا بدرجة عالية وجدّده كل ساعتين مع قبعة ونظارات.";
+          } else if (todayUv >= 5) {
+            sunscreenText = "يُنصح بواقي الشمس عند الخروج نهارًا خاصةً بين الظهر والعصر.";
+          } else if (todayUv >= 3) {
+            sunscreenText = "استخدم واقيًا خفيفًا إذا كنت ستبقى في الشمس لفترة طويلة.";
+          } else {
+            sunscreenText = "الأشعة فوق البنفسجية منخفضة اليوم.";
+          }
+        }
+
+        // 4. Walking
+        let walkEmoji = "🚶";
+        let walkText = "الأجواء مناسبة جدًا للمشي والأنشطة الخارجية.";
+        if (hasThunder) {
+          walkEmoji = "🏠";
+          walkText = "غير مناسب للمشي بسبب نشاط رعدي متوقع.";
+        } else if (rainNow > 0.5 || wind >= 40) {
+          walkEmoji = "⚠️";
+          walkText = "غير مثالي للمشي حاليًا بسبب المطر أو الرياح القوية.";
+        } else if (temp !== null && temp >= 36) {
+          walkEmoji = "🌆";
+          walkText = "الحرارة مرتفعة الآن؛ الأفضل تأجيل المشي إلى المساء.";
+        } else if (temp !== null && temp <= 5) {
+          walkEmoji = "🧤";
+          walkText = "بارد جدًا للمشي الطويل؛ إن خرجت فارتدِ ملابس دافئة جيدًا.";
+        } else if (todayRainProb >= 60) {
+          walkEmoji = "🌦️";
+          walkText = "مناسب بحذر مع توقع أمطار؛ راقب حالة السماء قبل الخروج.";
+        }
+
+        return [
+          { emoji: umbrellaEmoji, title: "المظلة", text: umbrellaText },
+          { emoji: clothingEmoji, title: "الملابس", text: clothingText },
+          { emoji: sunscreenEmoji, title: "واقي الشمس", text: sunscreenText },
+          { emoji: walkEmoji, title: "المشي في الخارج", text: walkText }
+        ];
+      }
+
+      /* ---------------------------------------------------------------
+         Render Weather UI (strictly safe DOM creation, no innerHTML)
+         --------------------------------------------------------------- */
+      function renderWeather(city, data, savedAtMs, isOfflineFallback) {
+        activeCity = city;
+        activeData = data;
+        activeSavedAt = savedAtMs;
+        isShowingCachedOffline = Boolean(isOfflineFallback);
+
+        const current = data.current || {};
+        const hourly = data.hourly || {};
+        const daily = data.daily || {};
+
+        applyTheme(current);
+
+        // Hero
+        const wInfo = getWeatherInfo(current.weather_code, current.is_day);
+        el.cityName.textContent = city.name || "—";
+        el.cityRegion.textContent = city.region || "";
+        el.cityRegion.hidden = !city.region;
+        el.heroEmoji.textContent = wInfo.emoji;
+        el.currentTemp.textContent = formatTemp(current.temperature_2m);
+        el.conditionLabel.textContent = wInfo.label;
+
+        const todayMax = Array.isArray(daily.temperature_2m_max) ? daily.temperature_2m_max[0] : null;
+        const todayMin = Array.isArray(daily.temperature_2m_min) ? daily.temperature_2m_min[0] : null;
+        el.hiLo.textContent = "العظمى " + formatTemp(todayMax) + " · الصغرى " + formatTemp(todayMin);
+
+        clearNode(el.heroMeta);
+        const localTimeText = formatClockHHMM(current.time);
+        if (localTimeText) {
+          el.heroMeta.appendChild(makeEl("span", "", "الوقت المحلي: " + localTimeText));
+        }
+        if (typeof data.timezone === "string" && data.timezone) {
+          el.heroMeta.appendChild(makeEl("span", "", "المنطقة الزمنية: " + data.timezone));
+        }
+
+        // Alerts
+        const alerts = computeAlerts(data);
+        clearNode(el.alertsList);
+        if (alerts.length > 0) {
+          for (const alert of alerts) {
+            const li = makeEl("li", "alert-item");
+            li.setAttribute("data-kind", alert.kind);
+            const em = makeEl("span", "alert-emoji", alert.emoji);
+            em.setAttribute("aria-hidden", "true");
+            const body = makeEl("div", "alert-body");
+            body.appendChild(makeEl("span", "alert-title", alert.title));
+            body.appendChild(makeEl("span", "alert-desc", alert.desc));
+            li.appendChild(em);
+            li.appendChild(body);
+            el.alertsList.appendChild(li);
+          }
+          el.alertsSection.hidden = false;
+        } else {
+          el.alertsSection.hidden = true;
+        }
+
+        // Hourly strip (24 hours starting at API's local "now" hour)
+        clearNode(el.hourlyStrip);
+        const hourlyTimes = Array.isArray(hourly.time) ? hourly.time : [];
+        const hourlyTemps = Array.isArray(hourly.temperature_2m) ? hourly.temperature_2m : [];
+        const hourlyCodes = Array.isArray(hourly.weather_code) ? hourly.weather_code : [];
+        const hourlyIsDay = Array.isArray(hourly.is_day) ? hourly.is_day : [];
+        const hourlyRain = Array.isArray(hourly.precipitation_probability) ? hourly.precipitation_probability : [];
+
+        const nowHourKey = getNowHourKeyForApi(data);
+        const startIdx = findStartHourIndex(hourlyTimes, nowHourKey);
+        const endIdx = Math.min(startIdx + 24, hourlyTimes.length);
+
+        el.hourlyTzNote.textContent = localTimeText ? "بتوقيت المدينة" : "";
+
+        if (endIdx <= startIdx) {
+          el.hourlyStrip.appendChild(makeEl("p", "section-note", "لا تتوفر بيانات ساعية حاليًا."));
+        } else {
+          for (let i = startIdx; i < endIdx; i++) {
+            const isNow = i === startIdx;
+            const item = makeEl("div", "hour-item" + (isNow ? " is-now" : ""));
+            item.setAttribute("role", "listitem");
+
+            const timeLabel = formatLocalHourLabel(hourlyTimes[i], isNow);
+            item.appendChild(makeEl("span", "hour-time", timeLabel));
+
+            const hInfo = getWeatherInfo(hourlyCodes[i], hourlyIsDay[i]);
+            const emojiEl = makeEl("span", "hour-emoji", hInfo.emoji);
+            emojiEl.setAttribute("role", "img");
+            emojiEl.setAttribute("aria-label", hInfo.label);
+            item.appendChild(emojiEl);
+
+            item.appendChild(makeEl("span", "hour-temp", formatTemp(hourlyTemps[i])));
+
+            const rainProb = isFiniteNum(hourlyRain[i]) ? hourlyRain[i] : null;
+            const hasRain = rainProb !== null && rainProb >= 15;
+            const rainEl = makeEl(
+              "span",
+              "hour-rain" + (hasRain ? " has-rain" : ""),
+              hasRain ? "💧 " + formatPct(rainProb) : ""
+            );
+            item.appendChild(rainEl);
+
+            el.hourlyStrip.appendChild(item);
+          }
+          el.hourlyStrip.scrollLeft = 0;
+        }
+
+        // Details grid
+        clearNode(el.detailsGrid);
+        const todayRainMax = Array.isArray(daily.precipitation_probability_max) ? daily.precipitation_probability_max[0] : null;
+        const todayUv = Array.isArray(daily.uv_index_max) ? daily.uv_index_max[0] : null;
+
+        let uvDesc = "";
+        if (isFiniteNum(todayUv)) {
+          if (todayUv >= 11) uvDesc = "شديد الخطورة";
+          else if (todayUv >= 8) uvDesc = "مرتفع جدًا";
+          else if (todayUv >= 6) uvDesc = "مرتفع";
+          else if (todayUv >= 3) uvDesc = "متوسط";
+          else uvDesc = "منخفض";
+        }
+
+        const details = [
+          {
+            icon: "🌡️",
+            label: "الشعور الحقيقي",
+            value: formatTemp(current.apparent_temperature),
+            sub: ""
+          },
+          {
+            icon: "💧",
+            label: "الرطوبة",
+            value: formatPct(current.relative_humidity_2m),
+            sub: ""
+          },
+          {
+            icon: "💨",
+            label: "سرعة الرياح",
+            value: isFiniteNum(current.wind_speed_10m)
+              ? nfInt.format(Math.round(current.wind_speed_10m)) + " كم/س"
+              : "—",
+            sub: ""
+          },
+          {
+            icon: "🌧️",
+            label: "الهطول الآن",
+            value: isFiniteNum(current.precipitation)
+              ? nfDec.format(current.precipitation) + " مم"
+              : "—",
+            sub: ""
+          },
+          {
+            icon: "☔",
+            label: "احتمال مطر اليوم",
+            value: formatPct(todayRainMax),
+            sub: ""
+          },
+          {
+            icon: "☀️",
+            label: "الأشعة فوق البنفسجية",
+            value: isFiniteNum(todayUv) ? nfDec.format(todayUv) : "—",
+            sub: uvDesc
+          }
+        ];
+
+        for (const d of details) {
+          const cell = makeEl("div", "detail-cell");
+          const lbl = makeEl("div", "detail-label");
+          const ico = makeEl("span", "", d.icon);
+          ico.setAttribute("aria-hidden", "true");
+          lbl.appendChild(ico);
+          lbl.appendChild(makeEl("span", "", d.label));
+          cell.appendChild(lbl);
+          cell.appendChild(makeEl("div", "detail-value", d.value));
+          if (d.sub) cell.appendChild(makeEl("div", "detail-sub", d.sub));
+          el.detailsGrid.appendChild(cell);
+        }
+
+        // 7-day forecast
+        clearNode(el.dailyList);
+        const dailyTimes = Array.isArray(daily.time) ? daily.time : [];
+        const dailyCodes = Array.isArray(daily.weather_code) ? daily.weather_code : [];
+        const dailyMins = Array.isArray(daily.temperature_2m_min) ? daily.temperature_2m_min : [];
+        const dailyMaxs = Array.isArray(daily.temperature_2m_max) ? daily.temperature_2m_max : [];
+        const dailyRain = Array.isArray(daily.precipitation_probability_max) ? daily.precipitation_probability_max : [];
+
+        const validMins = dailyMins.filter(isFiniteNum);
+        const validMaxs = dailyMaxs.filter(isFiniteNum);
+        const globalMin = validMins.length ? Math.min(...validMins) : 0;
+        const globalMax = validMaxs.length ? Math.max(...validMaxs) : 1;
+        const span = Math.max(globalMax - globalMin, 1);
+
+        if (dailyTimes.length === 0) {
+          el.dailyList.appendChild(makeEl("li", "section-note", "لا تتوفر توقعات أسبوعية حاليًا."));
+        } else {
+          for (let i = 0; i < dailyTimes.length; i++) {
+            const row = makeEl("li", "daily-row");
+            row.appendChild(makeEl("span", "day-name", formatArabicWeekday(dailyTimes[i], i)));
+
+            const iconCol = makeEl("div", "day-icon-col");
+            const dInfo = getWeatherInfo(dailyCodes[i], 1);
+            const dEmoji = makeEl("span", "day-emoji", dInfo.emoji);
+            dEmoji.setAttribute("role", "img");
+            dEmoji.setAttribute("aria-label", dInfo.label);
+            iconCol.appendChild(dEmoji);
+
+            const rProb = isFiniteNum(dailyRain[i]) ? dailyRain[i] : null;
+            if (rProb !== null && rProb >= 15) {
+              iconCol.appendChild(makeEl("span", "day-rain", formatPct(rProb)));
+            }
+            row.appendChild(iconCol);
+
+            const rangeGroup = makeEl("div", "range-group");
+            const dMin = isFiniteNum(dailyMins[i]) ? dailyMins[i] : null;
+            const dMax = isFiniteNum(dailyMaxs[i]) ? dailyMaxs[i] : null;
+            rangeGroup.appendChild(makeEl("span", "range-min", formatTemp(dMin)));
+
+            const track = makeEl("div", "range-track");
+            if (dMin !== null && dMax !== null) {
+              const fill = makeEl("div", "range-fill");
+              const leftPct = Math.max(0, Math.min(100, ((dMin - globalMin) / span) * 100));
+              const rightPct = Math.max(0, Math.min(100, ((globalMax - dMax) / span) * 100));
+              fill.style.left = leftPct + "%";
+              fill.style.right = rightPct + "%";
+              track.appendChild(fill);
+            }
+            rangeGroup.appendChild(track);
+            rangeGroup.appendChild(makeEl("span", "range-max", formatTemp(dMax)));
+
+            row.appendChild(rangeGroup);
+            el.dailyList.appendChild(row);
+          }
+        }
+
+        // Daily tips
+        clearNode(el.tipsGrid);
+        const tips = computeTips(data);
+        for (const t of tips) {
+          const item = makeEl("div", "tip-item");
+          const em = makeEl("span", "tip-emoji", t.emoji);
+          em.setAttribute("aria-hidden", "true");
+          const body = makeEl("div", "tip-body");
+          body.appendChild(makeEl("span", "tip-title", t.title));
+          body.appendChild(makeEl("p", "tip-text", t.text));
+          item.appendChild(em);
+          item.appendChild(body);
+          el.tipsGrid.appendChild(item);
+        }
+
+        // Footer timestamp
+        const updatedText = formatSavedTimestamp(savedAtMs, data.timezone);
+        el.footerUpdated.textContent = updatedText ? "آخر تحديث: " + updatedText : "";
+
+        // Show main content
+        el.loadingPanel.hidden = true;
+        el.errorPanel.hidden = true;
+        el.weatherMain.hidden = false;
+
+        setOfflineBanner(isShowingCachedOffline, savedAtMs, data.timezone);
+      }
+
+      /* ---------------------------------------------------------------
+         Forecast Fetching
+         --------------------------------------------------------------- */
+      function buildForecastUrl(lat, lon) {
+        const params = new URLSearchParams({
+          latitude: String(lat),
+          longitude: String(lon),
+          current: "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m",
+          hourly: "temperature_2m,precipitation_probability,weather_code,is_day",
+          daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max",
+          timezone: "auto",
+          forecast_days: "7"
+        });
+        return FORECAST_BASE + "?" + params.toString();
+      }
+
+      function showErrorScreen(title, text) {
+        el.loadingPanel.hidden = true;
+        el.weatherMain.hidden = true;
+        el.errorTitle.textContent = title;
+        el.errorText.textContent = text;
+        el.errorPanel.hidden = false;
+      }
+
+      async function fetchWeatherForCity(city, options) {
+        const opts = options || {};
+        if (forecastAbort) forecastAbort.abort();
+        forecastAbort = new AbortController();
+
+        el.refreshBtn.disabled = true;
+        if (!activeData && !opts.silent) {
+          el.errorPanel.hidden = true;
+          el.weatherMain.hidden = true;
+          el.loadingPanel.hidden = false;
+        }
+
+        try {
+          const url = buildForecastUrl(city.latitude, city.longitude);
+          const response = await fetch(url, { signal: forecastAbort.signal });
+          if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+          }
+          const data = await response.json();
+          if (!data || !data.current) {
+            throw new Error("Invalid forecast payload");
+          }
+
+          const savedAt = Date.now();
+          saveCache(city, data, savedAt);
+          showNotice("");
+          renderWeather(city, data, savedAt, false);
+          el.liveStatus.textContent = "تم تحديث الطقس لمدينة " + city.name;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+
+          const cached = loadCache();
+          if (activeData) {
+            const reason = navigator.onLine
+              ? "تعذّر الاتصال بالخادم — يتم عرض آخر بيانات محفوظة"
+              : "أنت غير متصل بالإنترنت — يتم عرض آخر بيانات محفوظة";
+            setOfflineBanner(true, activeSavedAt, activeData.timezone, reason);
+            if (opts.requestedNewCity) {
+              showNotice("تعذّر تحميل طقس " + city.name + ". تم الإبقاء على آخر بيانات محفوظة.", 5500);
+            }
+          } else if (cached) {
+            const reason = navigator.onLine
+              ? "تعذّر الاتصال بالخادم — يتم عرض آخر بيانات محفوظة"
+              : "أنت غير متصل بالإنترنت — يتم عرض آخر بيانات محفوظة";
+            renderWeather(cached.city, cached.data, cached.savedAt, true);
+            setOfflineBanner(true, cached.savedAt, cached.data.timezone, reason);
+          } else {
+            setOfflineBanner(false);
+            showErrorScreen(
+              "تعذّر تحميل بيانات الطقس",
+              navigator.onLine
+                ? "حدث خطأ أثناء جلب البيانات من Open-Meteo. يرجى المحاولة لاحقًا."
+                : "أنت غير متصل بالإنترنت ولا توجد بيانات محفوظة على هذا الجهاز."
+            );
+          }
+        } finally {
+          el.refreshBtn.disabled = false;
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         City Search (350ms debounced Open-Meteo Geocoding)
+         --------------------------------------------------------------- */
+      function closeSuggestions() {
+        el.suggestions.hidden = true;
+        el.searchInput.setAttribute("aria-expanded", "false");
+        el.searchInput.removeAttribute("aria-activedescendant");
+        highlightedIndex = -1;
+      }
+
+      function renderSuggestionMessage(text) {
+        clearNode(el.suggestions);
+        const li = makeEl("li", "suggestion-status", text);
+        li.setAttribute("role", "presentation");
+        el.suggestions.appendChild(li);
+        el.suggestions.hidden = false;
+        el.searchInput.setAttribute("aria-expanded", "true");
+        highlightedIndex = -1;
+      }
+
+      function selectSuggestion(item) {
+        const regionParts = [item.admin1, item.country].filter(Boolean);
+        const city = {
+          name: item.name,
+          region: regionParts.join("، "),
+          latitude: item.latitude,
+          longitude: item.longitude,
+          isCurrentLocation: false
+        };
+        el.searchInput.value = "";
+        searchResults = [];
+        closeSuggestions();
+        fetchWeatherForCity(city, { requestedNewCity: true });
+      }
+
+      function updateHighlight(newIdx) {
+        const buttons = el.suggestions.querySelectorAll(".suggestion-btn");
+        if (buttons.length === 0) return;
+        buttons.forEach((btn, idx) => {
+          btn.setAttribute("aria-selected", idx === newIdx ? "true" : "false");
+        });
+        highlightedIndex = newIdx;
+        if (newIdx >= 0 && buttons[newIdx]) {
+          el.searchInput.setAttribute("aria-activedescendant", buttons[newIdx].id);
+          buttons[newIdx].scrollIntoView({ block: "nearest" });
+        } else {
+          el.searchInput.removeAttribute("aria-activedescendant");
+        }
+      }
+
+      function renderSuggestions(results) {
+        searchResults = results;
+        clearNode(el.suggestions);
+        if (!Array.isArray(results) || results.length === 0) {
+          renderSuggestionMessage("لم يتم العثور على مدن مطابقة لبحثك.");
+          return;
+        }
+        results.forEach((item, idx) => {
+          const li = document.createElement("li");
+          li.setAttribute("role", "presentation");
+
+          const btn = makeEl("button", "suggestion-btn");
+          btn.type = "button";
+          btn.id = "suggestion-opt-" + idx;
+          btn.setAttribute("role", "option");
+          btn.setAttribute("aria-selected", "false");
+
+          btn.appendChild(makeEl("span", "suggestion-name", item.name || "—"));
+          const metaParts = [item.admin1, item.country].filter(Boolean);
+          if (metaParts.length > 0) {
+            btn.appendChild(makeEl("span", "suggestion-meta", metaParts.join("، ")));
+          }
+
+          btn.addEventListener("click", () => selectSuggestion(item));
+          li.appendChild(btn);
+          el.suggestions.appendChild(li);
+        });
+
+        el.suggestions.hidden = false;
+        el.searchInput.setAttribute("aria-expanded", "true");
+        highlightedIndex = -1;
+      }
+
+      async function performCitySearch(query) {
+        if (searchAbort) searchAbort.abort();
+        searchAbort = new AbortController();
+
+        renderSuggestionMessage("جارٍ البحث...");
+
+        try {
+          const params = new URLSearchParams({
+            name: query,
+            language: "ar",
+            count: "5",
+            format: "json"
+          });
+          const res = await fetch(GEOCODING_BASE + "?" + params.toString(), {
+            signal: searchAbort.signal
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const list = Array.isArray(data && data.results) ? data.results : [];
+          renderSuggestions(list);
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+          searchResults = [];
+          renderSuggestionMessage(
+            navigator.onLine
+              ? "تعذّر البحث عن المدن الآن. حاول مجددًا."
+              : "أنت غير متصل بالإنترنت، البحث غير متاح حاليًا."
+          );
+        }
+      }
+
+      el.searchInput.addEventListener("input", () => {
+        if (searchTimer) clearTimeout(searchTimer);
+        const query = el.searchInput.value.trim();
+        if (query.length < 2) {
+          if (searchAbort) searchAbort.abort();
+          searchResults = [];
+          closeSuggestions();
+          return;
+        }
+        searchTimer = setTimeout(() => {
+          performCitySearch(query);
+        }, SEARCH_DEBOUNCE_MS);
+      });
+
+      el.searchInput.addEventListener("keydown", (event) => {
+        if (el.suggestions.hidden) return;
+        const maxIdx = searchResults.length - 1;
+        if (event.key === "ArrowDown" && maxIdx >= 0) {
+          event.preventDefault();
+          const next = highlightedIndex < maxIdx ? highlightedIndex + 1 : 0;
+          updateHighlight(next);
+        } else if (event.key === "ArrowUp" && maxIdx >= 0) {
+          event.preventDefault();
+          const prev = highlightedIndex > 0 ? highlightedIndex - 1 : maxIdx;
+          updateHighlight(prev);
+        } else if (event.key === "Enter" && highlightedIndex >= 0 && searchResults[highlightedIndex]) {
+          event.preventDefault();
+          selectSuggestion(searchResults[highlightedIndex]);
+        } else if (event.key === "Escape") {
+          closeSuggestions();
+        }
+      });
+
+      document.addEventListener("click", (event) => {
+        if (!el.searchInput.contains(event.target) && !el.suggestions.contains(event.target)) {
+          closeSuggestions();
+        }
+      });
+
+      /* ---------------------------------------------------------------
+         Geolocation ("موقعي")
+         --------------------------------------------------------------- */
+      function handleLocate() {
+        if (!("geolocation" in navigator)) {
+          showNotice("ميزة تحديد الموقع غير مدعومة في هذا المتصفح.", 5000);
+          return;
+        }
+
+        el.locateBtn.disabled = true;
+        showNotice("جارٍ تحديد موقعك...");
+
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            el.locateBtn.disabled = false;
+            const lat = Number(position.coords.latitude.toFixed(4));
+            const lon = Number(position.coords.longitude.toFixed(4));
+            const coordLabel = nfDec.format(lat) + "° ، " + nfDec.format(lon) + "°";
+            const city = {
+              name: "موقعي الحالي",
+              region: "إحداثيات: " + coordLabel,
+              latitude: lat,
+              longitude: lon,
+              isCurrentLocation: true
+            };
+            fetchWeatherForCity(city, { requestedNewCity: true });
+          },
+          (error) => {
+            el.locateBtn.disabled = false;
+            let message = "تعذّر تحديد موقعك الحالي. يمكنك البحث عن مدينتك يدويًا.";
+            if (error) {
+              if (error.code === error.PERMISSION_DENIED) {
+                message = "تم رفض إذن الموقع. فعّل الإذن من إعدادات المتصفح أو ابحث عن مدينتك يدويًا.";
+              } else if (error.code === error.POSITION_UNAVAILABLE) {
+                message = "تعذّر الحصول على الموقع الجغرافي حاليًا.";
+              } else if (error.code === error.TIMEOUT) {
+                message = "انتهت مهلة تحديد الموقع. حاول مرة أخرى.";
+              }
+            }
+            showNotice(message, 6500);
+          },
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+        );
+      }
+
+      el.locateBtn.addEventListener("click", handleLocate);
+      el.refreshBtn.addEventListener("click", () => fetchWeatherForCity(activeCity));
+      el.retryBtn.addEventListener("click", () => fetchWeatherForCity(activeCity));
+
+      /* ---------------------------------------------------------------
+         Online / Offline Events
+         --------------------------------------------------------------- */
+      window.addEventListener("offline", () => {
+        if (activeData) {
+          setOfflineBanner(true, activeSavedAt, activeData.timezone);
+        }
+      });
+
+      window.addEventListener("online", () => {
+        if (isShowingCachedOffline) {
+          fetchWeatherForCity(activeCity, { silent: true });
+        }
+      });
+
+      /* ---------------------------------------------------------------
+         Init & Service Worker Registration (relative path "sw.js")
+         --------------------------------------------------------------- */
+      function init() {
+        const cached = loadCache();
+        if (cached) {
+          activeCity = cached.city;
+          renderWeather(cached.city, cached.data, cached.savedAt, !navigator.onLine);
+          if (navigator.onLine) {
+            fetchWeatherForCity(cached.city, { silent: true });
+          }
+        } else {
+          if (!navigator.onLine) {
+            showErrorScreen(
+              "لا يوجد اتصال بالإنترنت",
+              "لا توجد بيانات طقس محفوظة على هذا الجهاز حتى الآن. اتصل بالإنترنت ثم اضغط إعادة المحاولة."
+            );
+          } else {
+            fetchWeatherForCity(DEFAULT_CITY);
+          }
+        }
+
+        if ("serviceWorker" in navigator) {
+          window.addEventListener("load", () => {
+            navigator.serviceWorker.register("sw.js").catch(() => {
+              // Ignore registration failure in restricted environments (e.g. file://)
+            });
+          });
+        }
+      }
+
+      // Expose pure date/time helpers solely for local automated verification
+      window.__ajwaaTimeHelpers = {
+        extractHourKey,
+        getNowHourKeyForApi,
+        findStartHourIndex,
+        formatLocalHourLabel,
+        formatArabicWeekday
+      };
+
+      init();
+    })();
+  </script>
+</body>
+</html>
